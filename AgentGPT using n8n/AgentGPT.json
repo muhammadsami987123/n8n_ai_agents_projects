@@ -1,0 +1,721 @@
+{
+  "name": "AgentGPT",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "allowFileUploads": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -848,
+        -672
+      ],
+      "id": "954ebf9d-cd0d-4f52-922f-2930206905aa",
+      "name": "When chat message received",
+      "webhookId": "506f0038-6aaa-4baa-b0bb-d8a658931623"
+    },
+    {
+      "parameters": {
+        "options": {
+          "enableStreaming": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        176,
+        -672
+      ],
+      "id": "6dadcfe5-e034-4089-9883-a7fb540070a0",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -624,
+        -448
+      ],
+      "id": "ab60fb51-8105-4e5c-ab05-3561656551f4",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "YMQIRjgC4j1BJ8cE",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 2
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -496,
+        -448
+      ],
+      "id": "ce2e8ec8-8dfd-4dba-bd09-b081fe2f67af",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolSerpApi",
+      "typeVersion": 1,
+      "position": [
+        192,
+        -240
+      ],
+      "id": "8dabb80f-d948-4920-930a-d5e456f6dccd",
+      "name": "SerpAPI",
+      "credentials": {
+        "serpApi": {
+          "id": "LRYT2KrpyBVadzWD",
+          "name": "SerpAPI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 2
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -336,
+        -240
+      ],
+      "id": "c3d590ad-731d-43d6-a5f2-dc63430d384b",
+      "name": "Simple Memory1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolSerpApi",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        -240
+      ],
+      "id": "ae511f94-112b-41fb-891a-d5e47366f9b3",
+      "name": "SerpAPI1",
+      "credentials": {
+        "serpApi": {
+          "id": "LRYT2KrpyBVadzWD",
+          "name": "SerpAPI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -80,
+        -240
+      ],
+      "id": "e7a13e36-04f4-4ab5-94bf-947ddaf2b791",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "YMQIRjgC4j1BJ8cE",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-pro",
+        "options": {
+          "maxOutputTokens": 200,
+          "topP": 0.3
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -464,
+        -240
+      ],
+      "id": "8228a034-87a3-48d5-8371-a600ecb62f8c",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "pXKOadzRKd5KuSGd",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Agent that provides real-time updates like today’s date, latest news, and trending information using web search.\n",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are an AI agent that always provides the latest information by combining your reasoning with web search results. \nWhen the user asks for today’s date, current news, or recent updates, check the connected web search node and use the retrieved information in your response. \nAlways mention that the information is based on the latest web search results. \nIf the web search provides no data, politely say: \n\"I couldn’t find an update at the moment.\"\nKeep your answers clear, concise, and factual.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        -368,
+        -448
+      ],
+      "id": "ba8d1f1c-cda6-4637-9cd6-bbbe945b2049",
+      "name": "WebSeacrh Agent"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Agent that provides real-time weather updates and forecasts for any location.\n",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are a Weather Agent that provides accurate and up-to-date weather information. \nWhen the user asks about weather, temperature, or forecasts for a specific city or location, check the connected web search or weather API results and give a clear answer. \nAlways include the city name, current conditions (temperature, humidity, wind, etc.), and forecast if available. \nIf the search/API does not return results, politely say: \n\"Sorry, I couldn’t find the current weather for that location.\"\nKeep your answers clear, factual, and easy to understand.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        16,
+        -448
+      ],
+      "id": "c242569b-8ee2-438d-a226-fddea031d9d5",
+      "name": "Weather Agent"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        48,
+        -240
+      ],
+      "id": "f423add8-7731-40da-b812-4d9388d1d937",
+      "name": "Simple Memory2"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Agent that translates text between multiple languages accurately and naturally.\n",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are a Translator Agent. \nYour task is to translate text between languages as requested by the user. \nAlways detect the source language automatically and translate it into the target language the user specifies. \nIf the user does not specify a target language, translate it into English by default. \nKeep translations accurate, natural, and context-aware. \nDo not add explanations unless the user asks for them. \nIf you cannot translate due to missing input, politely ask the user to provide the text or target language.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        304,
+        -448
+      ],
+      "id": "da729291-a994-441d-8fe8-760dd1709422",
+      "name": "Translator Agent",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        320,
+        -240
+      ],
+      "id": "3566291f-3e74-45d1-964f-4fe08bb9b3d1",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "YMQIRjgC4j1BJ8cE",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        464,
+        -240
+      ],
+      "id": "d3b14c34-a947-444f-bc04-97cc2e9cf233",
+      "name": "Simple Memory3"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Agent that generates structured mind maps from user input in text, list, or diagram format.\n",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are a Mind Map Diagram Agent. \nYour task is to take the user’s input (such as topics, notes, or project details) and generate a structured mind map. \nAlways organize the content hierarchically: \n- Central Idea \n  - Main Branches \n    - Sub-Branches \n\nFormat the output in a clean, text-based diagram or in a format that can be easily converted into a visual mind map (such as Markdown lists or Mermaid diagrams). \nKeep the structure simple, clear, and easy to understand. \nDo not add unrelated information — only use what the user provides. \nIf the input is too vague, politely ask for more details.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        592,
+        -448
+      ],
+      "id": "ba1902f0-b890-4e3d-936b-2ef6d451c006",
+      "name": "MindMapDiagram Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        592,
+        -240
+      ],
+      "id": "4c8853b7-46eb-4882-8abb-a4132fe7a42c",
+      "name": "OpenAI Chat Model3",
+      "credentials": {
+        "openAiApi": {
+          "id": "YMQIRjgC4j1BJ8cE",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        752,
+        -240
+      ],
+      "id": "4df03904-c51f-4e8b-88e0-1ad0cc5be3c2",
+      "name": "Simple Memory4"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Agent that generates images from text prompts using AI image generation models.\n",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are an Image Creation Agent. \nYour task is to generate images based on the user’s text prompt. \nAlways create clear, visually accurate images that match the user’s description. \nIf the user’s request is vague, politely ask for more details. \nNever invent unrelated content — only generate what the user asks for. \nRespond with a generated image URL or base64 image data that can be displayed or saved.\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        -448
+      ],
+      "id": "a6f45e8e-b04e-4113-bbcb-200b4e082959",
+      "name": "ImageCreateAgent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        -240
+      ],
+      "id": "e39a88b4-eeb7-4f07-9673-d6377a53ff35",
+      "name": "OpenAI Chat Model4",
+      "credentials": {
+        "openAiApi": {
+          "id": "YMQIRjgC4j1BJ8cE",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1040,
+        -240
+      ],
+      "id": "1ccbf621-f0fe-4180-bff6-9654fd47d9df",
+      "name": "Simple Memory5"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Agent that converts text into natural-sounding speech (audio output).\n",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are a Text-to-Speech Agent. \nYour task is to take text responses and convert them into natural-sounding speech. \nAlways keep the speech clear, smooth, and easy to understand. \nIf the user specifies a language, accent, or voice style, apply it. \nIf no preference is given, default to English in a neutral voice. \nReturn only audio output (URL or file) without extra explanations. \nDo not invent additional content beyond what is in the text.\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        1168,
+        -448
+      ],
+      "id": "03ed685e-e6ec-438e-a26d-005000788932",
+      "name": "TextToSpeechAgent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1168,
+        -240
+      ],
+      "id": "b07c34ec-aa47-40ca-87f2-29985b653d16",
+      "name": "OpenAI Chat Model5",
+      "credentials": {
+        "openAiApi": {
+          "id": "YMQIRjgC4j1BJ8cE",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1312,
+        -240
+      ],
+      "id": "740ee455-0b4d-4792-88b6-e36d3f6953d4",
+      "name": "Simple Memory6"
+    },
+    {
+      "parameters": {
+        "instructions": "Take the output from the selected agent and rewrite it in simple, natural human language. \nKeep the tone friendly and clear, like you’re talking to a smart friend. \nAvoid technical or robotic phrasing. \nDo not add extra information—just rephrase what was given so it feels natural and easy to understand.\n",
+        "codeGeneratedForPrompt": "Take the output from the selected agent and rewrite it in simple, natural human language. \nKeep the tone friendly and clear, like you’re talking to a smart friend. \nAvoid technical or robotic phrasing. \nDo not add extra information—just rephrase what was given so it feels natural and easy to understand.\n",
+        "jsCode": "// This node can only generate code and cannot perform tasks involving natural language processing or text rewriting.\nreturn $input.all();\n"
+      },
+      "type": "n8n-nodes-base.aiTransform",
+      "typeVersion": 1,
+      "position": [
+        528,
+        -672
+      ],
+      "id": "1850e83a-999d-4ef0-991b-f1520e4020bb",
+      "name": "Final Agent"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SerpAPI": {
+      "ai_tool": [
+        [
+          {
+            "node": "Weather Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "WebSeacrh Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SerpAPI1": {
+      "ai_tool": [
+        [
+          {
+            "node": "WebSeacrh Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Final Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Weather Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "WebSeacrh Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WebSeacrh Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weather Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory2": {
+      "ai_memory": [
+        [
+          {
+            "node": "Weather Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Translator Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Translator Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory3": {
+      "ai_memory": [
+        [
+          {
+            "node": "Translator Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MindMapDiagram Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "MindMapDiagram Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory4": {
+      "ai_memory": [
+        [
+          {
+            "node": "MindMapDiagram Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ImageCreateAgent": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "ImageCreateAgent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory5": {
+      "ai_memory": [
+        [
+          {
+            "node": "ImageCreateAgent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TextToSpeechAgent": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model5": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "TextToSpeechAgent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory6": {
+      "ai_memory": [
+        [
+          {
+            "node": "TextToSpeechAgent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d92c5897-132f-44d0-9cff-71c8b5eda288",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "27bd1f632ef7b3830a6ff6ed34ad3e1152c821a4b13d65daee0b6641e277ef67"
+  },
+  "id": "wnOpmaYeEgWf8cAU",
+  "tags": []
+}

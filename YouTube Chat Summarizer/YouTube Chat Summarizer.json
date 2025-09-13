@@ -1,0 +1,252 @@
+{
+  "name": "YouTube Chat Summarizer",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "responseMode": "responseNodes"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -288,
+        -16
+      ],
+      "id": "d17ee5a5-8dfc-480d-801d-8696ab3aecc2",
+      "name": "When chat message received",
+      "webhookId": "49b38861-5dc4-4ab7-bcf9-224f4361eb57"
+    },
+    {
+      "parameters": {
+        "jsCode": "const msg = $json.chatInput || $json.message || \"\";\n\n// Try to capture the videoId from both normal and short links\nlet videoId = null;\n\n// Match full YouTube link like https://www.youtube.com/watch?v=xxxxx\nconst match1 = msg.match(/v=([^&]+)/);\nif (match1) videoId = match1[1];\n\n// Match short link like https://youtu.be/xxxxx\nif (!videoId) {\n  const match2 = msg.match(/youtu\\.be\\/([^?&]+)/);\n  if (match2) videoId = match2[1];\n}\n\nif (!videoId) {\n  return [{ json: { error: \"No video ID found. Please send a valid YouTube link.\" } }];\n}\n\nreturn [{ json: { videoId } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -64,
+        -16
+      ],
+      "id": "76c74599-b410-4b92-9e43-5cefc2c4e51b",
+      "name": "Extract Video ID"
+    },
+    {
+      "parameters": {
+        "url": "https://youtube-transcript3.p.rapidapi.com/api/transcript",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "videoId",
+              "value": "={{ $json.videoId }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-rapidapi-host",
+              "value": "youtube-transcript3.p.rapidapi.com"
+            },
+            {
+              "name": "x-rapidapi-key",
+              "value": " 84680f6abdmsh141ea1b8d08b956p18532ejsnc24964f09c3d"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": "={{ $json['Youtube Video Url'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1de54068-030d-4029-99c2-4f9fcb705c60",
+      "name": "extractTranscript",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        160,
+        -16
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "jsCode": "// The API returned an object with \"transcript\" array\nconst data = items[0].json;\n\n// Some responses are nested: { transcript: [...] }\nlet list = data.transcript || data.transcripts || data || [];\n\n// Ensure it's an array\nif (!Array.isArray(list)) {\n  return [{ json: { error: \"Transcript data is not an array\", raw: data } }];\n}\n\n// Extract only text\nconst textParts = list.map(i => i.text || '').filter(Boolean);\n\n// Join into one string\nconst transcript = textParts.join(' ').replace(/\\s+/g, ' ').trim();\n\nreturn [{ json: { transcript } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        384,
+        -16
+      ],
+      "id": "4e48dc00-fb2a-4dd4-8138-e8b2956d97d1",
+      "name": "Combine Transcript"
+    },
+    {
+      "parameters": {
+        "message": "={{ $json.output }}",
+        "waitUserReply": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1,
+      "position": [
+        960,
+        -16
+      ],
+      "id": "d601276d-fb8f-4f51-a565-ad69abb3b259",
+      "name": "Respond to Chat"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Summarize the following YouTube transcript into 5 clear bullet points:\n\n{{ $json.transcript }}\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        608,
+        -16
+      ],
+      "id": "9d34d8c0-1236-4419-b74f-56a48f84c259",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        624,
+        208
+      ],
+      "id": "2618a4c9-3df0-4593-876e-40a5ef1a3b33",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "YMQIRjgC4j1BJ8cE",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        752,
+        208
+      ],
+      "id": "a31ad0bf-4fae-4ee2-90df-50a56b668755",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Extract Video ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Video ID": {
+      "main": [
+        [
+          {
+            "node": "extractTranscript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "extractTranscript": {
+      "main": [
+        [
+          {
+            "node": "Combine Transcript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Transcript": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "bbf5cecb-612c-437d-927b-c65f34869ee9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "27bd1f632ef7b3830a6ff6ed34ad3e1152c821a4b13d65daee0b6641e277ef67"
+  },
+  "id": "HRKIC7dS3JzyVIEN",
+  "tags": []
+}

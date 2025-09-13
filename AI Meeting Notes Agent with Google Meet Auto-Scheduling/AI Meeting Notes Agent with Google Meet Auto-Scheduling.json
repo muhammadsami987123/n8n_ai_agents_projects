@@ -1,0 +1,333 @@
+{
+  "name": "AI Meeting Notes Agent with Google Meet Auto-Scheduling",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -752,
+        304
+      ],
+      "id": "3a080e2e-ce38-42b5-b690-c07c9414aa17",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "m.samiwaseem1234@gmail.com",
+          "mode": "list",
+          "cachedResultName": "m.samiwaseem1234@gmail.com"
+        },
+        "additionalFields": {
+          "attendees": [
+            "smtv9871234@gmail.com"
+          ],
+          "conferenceDataUi": {
+            "conferenceDataValues": {
+              "conferenceSolution": "hangoutsMeet"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        -304,
+        304
+      ],
+      "id": "d41e96e7-8414-4016-9aa1-d6306c43d918",
+      "name": "Create an event",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "Fe8jpHNTa3inqwog",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "smtv987123@gmail.com",
+        "subject": "=Meeting Invite: ",
+        "emailType": "text",
+        "message": "=Hello,  \n\nYour Google Meet has been scheduled. Please find the meeting details below:  \n\n🗓 Date: {{$json[\"start\"][\"dateTime\"]}}  \n⏰ Time: {{$json[\"end\"][\"dateTime\"]}}  \n🔗 Google Meet Link: {{$json[\"hangoutLink\"]}}  \n\nAgenda:  \n• Discuss project updates  \n• Share progress and challenges  \n• Define next steps and responsibilities  \n\nAction Items (to prepare before meeting):  \n• Review last week’s notes  \n• Gather updates on assigned tasks  \n• List any questions for discussion  \n\nPlease make sure to join on time.  \n\nBest regards,  \nAI Meeting Assistant  \n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -80,
+        304
+      ],
+      "id": "e8a6b7f9-cd9c-4256-8ea7-96b807df74d5",
+      "name": "Send a message",
+      "webhookId": "f1231949-8e7a-4fdb-bf34-b8e767565f8f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "gXMnt9lciTmGSoVG",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        144,
+        304
+      ],
+      "id": "da5b4fc4-4aa4-46d4-b55f-33d654eb1d1e",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        160,
+        528
+      ],
+      "id": "f8465e59-a6f6-46d0-a81b-3ef93e88a8d9",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "YMQIRjgC4j1BJ8cE",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        288,
+        528
+      ],
+      "id": "2ec0f2a6-33f8-402f-83b6-6bc376ceee27",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1zs8kLlzGHCcfiA6VreXLrsDMSsmEs5Ymo6M3PauWFKA",
+          "mode": "list",
+          "cachedResultName": "ai_powered_expense_tracker ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1zs8kLlzGHCcfiA6VreXLrsDMSsmEs5Ymo6M3PauWFKA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1zs8kLlzGHCcfiA6VreXLrsDMSsmEs5Ymo6M3PauWFKA/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "kind",
+              "displayName": "kind",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mimeType",
+              "displayName": "mimeType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        496,
+        304
+      ],
+      "id": "ace9b507-36aa-4555-b569-40c7cfc15b4f",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ArkmC9QOhCJNInaW",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1KPDTFW3LWVHq0NoiTnhKk7fgphwatbVgn_-CHZz3NJg",
+          "mode": "list",
+          "cachedResultName": "To-do list",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1KPDTFW3LWVHq0NoiTnhKk7fgphwatbVgn_-CHZz3NJg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1386834576,
+          "mode": "list",
+          "cachedResultName": "To do",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1KPDTFW3LWVHq0NoiTnhKk7fgphwatbVgn_-CHZz3NJg/edit#gid=1386834576"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -528,
+        304
+      ],
+      "id": "72dbcc23-71fd-42f2-a82f-23c8435e4261",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ArkmC9QOhCJNInaW",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Create an event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "5ca738f3-a8db-4c2b-ba0c-df33a8e36e85",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "27bd1f632ef7b3830a6ff6ed34ad3e1152c821a4b13d65daee0b6641e277ef67"
+  },
+  "id": "xQxD3QV2TC2BjJ6b",
+  "tags": []
+}

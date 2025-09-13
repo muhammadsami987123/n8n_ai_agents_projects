@@ -1,0 +1,212 @@
+{
+  "name": "GitHub Commit → Code Review Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "owner": {
+          "__rl": true,
+          "value": "muhammadsami987123",
+          "mode": "list",
+          "cachedResultName": "muhammadsami987123",
+          "cachedResultUrl": "https://github.com/muhammadsami987123"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "100DaysOfAI-Agents",
+          "mode": "list",
+          "cachedResultName": "100DaysOfAI-Agents",
+          "cachedResultUrl": "https://github.com/muhammadsami987123/100DaysOfAI-Agents"
+        },
+        "events": [
+          "github_app_authorization"
+        ],
+        "options": {
+          "insecureSSL": false
+        }
+      },
+      "type": "n8n-nodes-base.githubTrigger",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -128
+      ],
+      "id": "55703a56-8dd6-4e67-869b-0df6232b13e6",
+      "name": "Github Trigger",
+      "webhookId": "b2b36a4e-286b-465e-8d2f-06670c2e2eeb",
+      "credentials": {
+        "githubApi": {
+          "id": "0zEBFURnvLPfhQnw",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=GET https://api.github.com/repos/{owner}/{repo}/commits/{{$json[\"sha\"]}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -80,
+        16
+      ],
+      "id": "94dae62c-caf9-46a1-a75b-0cc7e07638ef",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "resource": "assistant",
+        "operation": "create",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-3.5-turbo-16k",
+          "mode": "list",
+          "cachedResultName": "GPT-3.5-TURBO-16K"
+        },
+        "name": "GitHub Commit → Code Review Agent",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        80,
+        -96
+      ],
+      "id": "5963bf7a-2560-427d-90b2-00dc92380528",
+      "name": "Create an assistant",
+      "credentials": {
+        "openAiApi": {
+          "id": "YMQIRjgC4j1BJ8cE",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nfor (const item of $input.all()) {\n  item.json.myNewField = 1;\n}\n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        32
+      ],
+      "id": "7f33c5b4-0594-4ab9-a7dc-9c73b0e54581",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "sendTo": "m.samiwaseem1234@gmail.com",
+        "subject": "hi",
+        "message": "hi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        400,
+        -96
+      ],
+      "id": "37494bfe-9efd-4d74-bf56-e833dd522361",
+      "name": "Send a message",
+      "webhookId": "80446948-8e75-45b1-85b6-a6ddac3908eb",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "gXMnt9lciTmGSoVG",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "spreadsheet",
+        "title": "hello",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        576,
+        0
+      ],
+      "id": "e9fd8252-b1a7-489d-bce8-5fc8c13a80c0",
+      "name": "Create spreadsheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ArkmC9QOhCJNInaW",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Github Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Create an assistant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an assistant": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Create spreadsheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "161879b7-fb1e-4084-9010-7738dd1a2f08",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "27bd1f632ef7b3830a6ff6ed34ad3e1152c821a4b13d65daee0b6641e277ef67"
+  },
+  "id": "88af7OHTrWaDawM1",
+  "tags": []
+}
